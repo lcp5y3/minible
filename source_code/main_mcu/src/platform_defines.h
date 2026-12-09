@@ -631,7 +631,7 @@ typedef struct
     #define AUXMCU_SERCOM               SERCOM5
     #define AUXMCU_SERCOM_HANDLER       SERCOM5_Handler
     #define AUXMCU_SERCOM_INTERUPT      SERCOM5_IRQn
-    #define AUXMCU_RX_TXPO              2
+    #define AUXMCU_RX_TXPO              2 /* Enable Hardware Handshaking (RTS&CTS) */
     #define AUXMCU_TX_PAD               1
     #define OLED_GCLK_SERCOM_ID         GCLK_CLKCTRL_ID_SERCOM3_CORE_Val
     #define OLED_MOSI_SCK_PADS          MOSI_P3_SCK_P1_SS_P2
@@ -1387,8 +1387,12 @@ typedef struct
         #define AUX_MCU_NOCOMMS_PMUXREGID   PMUXE
     #endif
 #elif defined(V2_PLAT_V1_SETUP)
-    #define AUX_MCU_NOCOMMS_GROUP           PIN_GROUP_0
-    #define AUX_MCU_NOCOMMS_PINID           24
+    #define AUX_MCU_RTS_GROUP               PIN_GROUP_0
+    #define AUX_MCU_RTS_PINID               24
+    #define AUX_MCU_RTS_PMUXREGID           PMUXE 
+    #define AUX_MCU_CTS_GROUP               PIN_GROUP_0
+    #define AUX_MCU_CTS_PINID               25
+    #define AUX_MCU_CTS_PMUXREGID           PMUXO 
     #define AUX_MCU_NOCOMMS_MASK            (1UL << AUX_MCU_NOCOMMS_PINID)
     #if (AUX_MCU_NOCOMMS_PINID % 2) == 1
         #define AUX_MCU_NOCOMMS_PMUXREGID   PMUXO

@@ -913,6 +913,7 @@ void platform_io_disable_rx_usart_rx_interrupt(void)
 */
 BOOL platform_io_is_no_comms_asserted(void)
 {
+#if IS_V1_PLAT_IN_RANGE_3_TO_7
     if ((PORT->Group[AUX_MCU_NOCOMMS_GROUP].IN.reg & AUX_MCU_NOCOMMS_MASK) == 0)
     {
         return TRUE;
@@ -921,6 +922,10 @@ BOOL platform_io_is_no_comms_asserted(void)
     {
         return FALSE;
     }
+#else
+    /** @FIXME */
+    return FALSE;
+#endif
 }
 
 /*! \fn     platform_io_init_no_comms_signal(void)
@@ -963,12 +968,16 @@ void platform_io_set_no_comms_as_wakeup_interrupt(void)
 */
 void platform_io_disable_no_comms_as_wakeup_interrupt(void)
 {
+#if IS_V1_PLAT_IN_RANGE_3_TO_7
     EIC->INTENCLR.reg = (1 << AUX_MCU_NO_COMMS_EXTINT_NUM);
     EIC->INTFLAG.reg = (1 << AUX_MCU_NO_COMMS_EXTINT_NUM);
     EIC->WAKEUP.reg &= ~(1 << AUX_MCU_NO_COMMS_EXTINT_NUM);
     PORT->Group[AUX_MCU_NOCOMMS_GROUP].PMUX[AUX_MCU_NOCOMMS_PINID/2].bit.AUX_MCU_NOCOMMS_PMUXREGID = EIC_CONFIG_SENSE0_NONE_Val;// No detection
     PORT->Group[AUX_MCU_NOCOMMS_GROUP].PINCFG[AUX_MCU_NOCOMMS_PINID].bit.PMUXEN = 0;                                            // Disable peripheral multiplexer
     platform_io_no_comms_interrupt_set = FALSE;
+#else
+/** @FIXME */
+#endif
 }
 
 /*! \fn     platform_io_init_aux_comms_ports(void)
@@ -981,6 +990,13 @@ void platform_io_init_aux_comms(void)
     PORT->Group[AUX_MCU_RX_GROUP].PMUX[AUX_MCU_RX_PINID/2].bit.AUX_MCU_RX_PMUXREGID = AUX_MCU_RX_PMUX_ID;   // AUX MCU RX, MAIN MCU TX
     PORT->Group[AUX_MCU_TX_GROUP].PINCFG[AUX_MCU_TX_PINID].bit.PMUXEN = 1;                                  // Enable peripheral multiplexer
     PORT->Group[AUX_MCU_TX_GROUP].PMUX[AUX_MCU_TX_PINID/2].bit.AUX_MCU_TX_PMUXREGID = AUX_MCU_TX_PMUX_ID;   // AUX MCU TX, MAIN MCU RX
+#ifdef V2_PLAT_V1_SETUP
+    /* initialise RTS & CTS */
+    PORT->Group[AUX_MCU_RTS_GROUP].PINCFG[AUX_MCU_RTS_PINID].bit.PMUXEN = 1;
+    PORT->Group[AUX_MCU_CTS_GROUP].PINCFG[AUX_MCU_CTS_PINID].bit.PMUXEN = 1;
+    PORT->Group[AUX_MCU_RTS_GROUP].PMUX[AUX_MCU_RTS_PINID/2].bit.AUX_MCU_RTS_PMUXREGID = 0x2;
+    PORT->Group[AUX_MCU_CTS_GROUP].PMUX[AUX_MCU_CTS_PINID/2].bit.AUX_MCU_CTS_PMUXREGID = 0x2;
+#endif
     PM->APBCMASK.bit.AUXMCU_APB_SERCOM_BIT = 1;                                                             // Enable SERCOM APB Clock Enable
     clocks_map_gclk_to_peripheral_clock(GCLK_ID_48M, AUXMCU_GCLK_SERCOM_ID);                                // Map 48MHz to SERCOM unit
     
@@ -1002,7 +1018,11 @@ void platform_io_init_aux_comms(void)
     while ((AUXMCU_SERCOM->USART.SYNCBUSY.reg & SERCOM_USART_SYNCBUSY_CTRLB) != 0);
     AUXMCU_SERCOM->USART.CTRLB = temp_ctrlb_reg;
     /* Set max baud rate */
-    AUXMCU_SERCOM->USART.BAUD.reg = 0;
+    /* f_ref = 48 MHz
+     * S = 8 bits (sample per bits)
+     * BAUD = 65536 x (1-8x(f_baud/f_ref))
+     */
+    AUXMCU_SERCOM->USART.BAUD.reg = 54613; // f_baud = 1 Mbps
     /* Enable sercom */
     temp_ctrla_reg.reg |= SERCOM_USART_CTRLA_ENABLE;
     while ((AUXMCU_SERCOM->USART.SYNCBUSY.reg & SERCOM_USART_SYNCBUSY_ENABLE) != 0);
@@ -1124,11 +1144,11 @@ void platform_io_enable_vbat_measurement(void)
 /*********************************************/
 #ifdef MINIBLE_V2
 /*! \fn     platform_io_init_i2c_ports(void)
-*   \brief  Enable port used for I²C
+*   \brief  Enable port used for Iï¿½C
 */
 void platform_io_init_i2c_ports(void)
 {
-    /* I²C bus */
+    /* Iï¿½C bus */
     PORT->Group[I2C_SCL_GROUP].PMUX[I2C_SCL_PINID/2].bit.I2C_SCL_PMUXREGID = I2C_SCL_PMUX_ID;
     PORT->Group[I2C_SCL_GROUP].PINCFG[I2C_SCL_PINID].bit.PMUXEN = 1;
     PORT->Group[I2C_SDA_GROUP].PMUX[I2C_SDA_PINID/2].bit.I2C_SDA_PMUXREGID = I2C_SDA_PMUX_ID;
