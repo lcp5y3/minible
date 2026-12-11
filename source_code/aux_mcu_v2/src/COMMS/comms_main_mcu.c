@@ -398,14 +398,18 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 if (logic_is_ble_enabled() == FALSE)
                 {
                     /* Disable main comms */
-                    platform_io_disable_main_comms();
+                    serial_disable();
+                    // @fixme RTS & CTS check needed
+                    // platform_io_disable_main_comms();
                     
+                    // @fixme SLEEP
                     /* BLE disabled, go to sleep directly */
-                    main_standby_sleep(FALSE);
+                    // main_standby_sleep(FALSE);
                     
                     /* We're awake, re-init comms */
-                    platform_io_enable_main_comms();
-                    comms_main_init_rx();
+                    // @fixme RTS & CTS check needed
+                    // platform_io_enable_main_comms();
+                    serial_enable();
                 }
                 else
                 {

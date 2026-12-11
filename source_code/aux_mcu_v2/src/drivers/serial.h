@@ -38,7 +38,12 @@ void serial_send(aux_mcu_message_t const * const msg);
 void serial_wait_tx_ready(void);
 
 /**
-* @brief Disable uart RX and TX
+* @brief Enable uart RX
+*/
+void serial_enable(void);
+
+/**
+* @brief Disable uart RX
 */
 void serial_disable(void);
 #endif /* SERIAL_20261120 */

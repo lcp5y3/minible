@@ -62,6 +62,10 @@ void serial_init(serial_rx_cb_t cb){
   tx_available = TX_STATE_AVAILABLE;
 }
 
+void serial_enable(void){
+  int res = uart_rx_enable(main_uart_device, wbuff[wbuff_flipflop], WBUFF_SIZE, SYS_FOREVER_US);
+  __ASSERT(res == 0, "failed to enable uart1");
+}
 void serial_disable(void){
   int res = uart_rx_disable(main_uart_device);
   __ASSERT(res == 0, "failed to disable uart1");
