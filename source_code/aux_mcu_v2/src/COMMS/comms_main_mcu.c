@@ -859,7 +859,7 @@ ret_type_te comms_main_mcu_routine(BOOL wait_for_blectrl_fido2_rng, uint16_t exp
     }
     
     /* Check if we should deal with this packet */    
-    cpu_irq_enter_critical();
+    uint32_t key = hw_irq_disable();
     BOOL should_deal_with_packet = FALSE;
     
     /* Conditions: received more bytes than the payload length, didn't already reply using this method, received flag didn't arrive in the mean time */
@@ -874,7 +874,7 @@ ret_type_te comms_main_mcu_routine(BOOL wait_for_blectrl_fido2_rng, uint16_t exp
         memset((void*)&comms_main_mcu_temp_message, 0, sizeof(comms_main_mcu_temp_message));
         memcpy((void*)&comms_main_mcu_temp_message, (void*)&dma_main_mcu_temp_rcv_message, nb_received_bytes_for_ongoing_transfer);
     }
-    cpu_irq_leave_critical();
+    hw_irq_enable(key);
     
     /* First part of message */
     if (should_deal_with_packet != FALSE)
