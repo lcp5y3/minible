@@ -180,8 +180,7 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
     /* Reboot if needed */
     if (special_reboot_packet != FALSE)
     {
-        cpu_irq_disable();
-        NVIC_SystemReset();        
+        hw_reset();
     }
     
     /* If the message being sent to the main MCU is from the same buffer we're planning to use, wait for it to be sent */
@@ -258,8 +257,7 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
         if (message->bootloader_message.command == BOOTLOADER_START_PROGRAMMING_COMMAND)
         {
             main_set_bootloader_flag();
-            cpu_irq_disable();
-            NVIC_SystemReset();
+            hw_reset();
         }
     }
     else if (message->message_type == AUX_MCU_MSG_TYPE_PING_WITH_INFO)
