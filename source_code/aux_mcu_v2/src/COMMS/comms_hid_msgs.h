@@ -8,6 +8,8 @@
 #ifndef COMMS_HID_MSGS_H_
 #define COMMS_HID_MSGS_H_
 
+#include <stdint.h>
+
 #include "comms_aux_mcu_defines.h"
 
 /* Defines */

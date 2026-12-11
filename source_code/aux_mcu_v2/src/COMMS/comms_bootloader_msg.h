@@ -7,11 +7,12 @@
 #ifndef COMMS_BOOTLOADER_MSG_H_
 #define COMMS_BOOTLOADER_MSG_H_
 
-#ifndef BOOTLOADER
-    #include <asf.h>
-#else
-    #include "sam.h"
-#endif
+// @fixme
+// #ifndef BOOTLOADER
+//     #include <asf.h>
+// #else
+//     #include "sam.h"
+// #endif
 #include "comms_main_mcu.h"
 
 /* Defines */

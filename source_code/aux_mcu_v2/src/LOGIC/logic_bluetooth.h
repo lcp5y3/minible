@@ -9,14 +9,24 @@
 #ifndef LOGIC_BLUETOOTH_H_
 #define LOGIC_BLUETOOTH_H_
 
+#include <stdint.h>
+
 #include "comms_main_mcu.h"
-#include "ble_manager.h"
-#include "at_ble_api.h"
+// #include "ble_manager.h"
+// #include "at_ble_api.h"
 #include "defines.h"
 #include "logic.h"
 
 /* Typedefs */
 typedef enum    {NONE_NOTIF_SENDING = 0, KEYBOARD_NOTIF_SENDING, RAW_HID_NOTIF_SENDING, BATTERY_NOTIF_SENDING, CUSTOM_COMMS_NOTIF_SENDING} notif_sending_te;
+
+// @fixme
+typedef uint32_t at_ble_handle_t;
+typedef uint32_t ble_connected_dev_info_t;
+typedef uint32_t at_ble_connected_t;
+typedef uint32_t at_ble_gpio_pin_t;
+typedef uint32_t at_ble_gpio_status_t;
+typedef uint32_t at_ble_status_t;
 
 /* Defines */
 #define BLE_KEYBOARD_HID_SERVICE_INSTANCE   0
@@ -83,9 +93,10 @@ typedef enum    {NONE_NOTIF_SENDING = 0, KEYBOARD_NOTIF_SENDING, RAW_HID_NOTIF_S
 ****************************************************************************************/
 typedef struct hid_gatt_serv_handler
 {
-    at_ble_service_t		  serv;
-    at_ble_chr_t		      serv_chars[HID_MAX_CHARACTERISTIC];
-    at_ble_generic_att_desc_t serv_desc[BLE_MAX_REPORTS_FOR_GIVEN_SVC];   /*Report descriptor*/
+    // @fixme
+    // at_ble_service_t		  serv;
+    // at_ble_chr_t		      serv_chars[HID_MAX_CHARACTERISTIC];
+    // at_ble_generic_att_desc_t serv_desc[BLE_MAX_REPORTS_FOR_GIVEN_SVC];   /*Report descriptor*/
 }hid_gatt_serv_handler_t;
 
 /**@brief HID characteristic
@@ -252,15 +263,16 @@ typedef enum
 /**@brief HID service instance for device role. */
 typedef struct hid_serv
 {
-    at_ble_handle_t *hid_dev_serv_handle;				/**< HID service handle. */
-    at_ble_uuid_t *hid_dev_serv_uuid;					/**< HID service info (0x1812). */
-    at_ble_chr_t *hid_dev_proto_mode_char;				/**< HID protocol mode (0x2A4E). */
-    at_ble_chr_t *hid_dev_report_map_char;				/**< HID report map (0x2A4B). */
-    at_ble_chr_t *hid_dev_report_val_char[BLE_MAX_REPORTS_FOR_GIVEN_SVC];      /**< HID report value (0x2A4D). */    
-    at_ble_chr_t *hid_dev_boot_keyboard_in_report;   /**< HID boot keyboard input report (0x2A22). */
-    at_ble_chr_t *hid_dev_boot_keyboard_out_report;   /**< HID boot keyboard output report (0x2A32). */    
-    at_ble_chr_t *hid_dev_info;						/**< HID information (0x2A4A). */
-    at_ble_chr_t *hid_control_point;				/**< HID information (0x2A4C). */
+    // @fixme
+    // at_ble_handle_t *hid_dev_serv_handle;				/**< HID service handle. */
+    // at_ble_uuid_t *hid_dev_serv_uuid;					/**< HID service info (0x1812). */
+    // at_ble_chr_t *hid_dev_proto_mode_char;				/**< HID protocol mode (0x2A4E). */
+    // at_ble_chr_t *hid_dev_report_map_char;				/**< HID report map (0x2A4B). */
+    // at_ble_chr_t *hid_dev_report_val_char[BLE_MAX_REPORTS_FOR_GIVEN_SVC];      /**< HID report value (0x2A4D). */    
+    // at_ble_chr_t *hid_dev_boot_keyboard_in_report;   /**< HID boot keyboard input report (0x2A22). */
+    // at_ble_chr_t *hid_dev_boot_keyboard_out_report;   /**< HID boot keyboard output report (0x2A32). */    
+    // at_ble_chr_t *hid_dev_info;						/**< HID information (0x2A4A). */
+    // at_ble_chr_t *hid_control_point;				/**< HID information (0x2A4C). */
 } hid_serv_t;
 
 /**@brief HID report reference descriptor instance for device role. */

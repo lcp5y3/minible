@@ -8,6 +8,8 @@
 #ifndef COMMS_AUX_MCU_H_
 #define COMMS_AUX_MCU_H_
 
+#include <stdint.h>
+
 #include "comms_aux_mcu_defines.h"
 #include "comms_bootloader_msg.h"
 #include "device_info_struct.h"
