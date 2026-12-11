@@ -6,6 +6,8 @@
 *
 */
 
+#include <assert.h>
+
 #include <zephyr/irq.h>
 #include "drivers/hw.h"
 #include "mdk/nrf52833.h"
@@ -32,6 +34,10 @@ uint32_t hw_irq_disable(void){
 
 void hw_irq_enable(uint32_t key){
   irq_unlock(key);
+}
+
+uint32_t hw_get_stack_free_space(void){
+  __ASSERT(0, "Unimplemented function");
 }
 /*******************************************************************************
 *                       PRIVATE FUNCTIONS

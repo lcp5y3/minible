@@ -44,4 +44,10 @@ uint32_t hw_irq_disable(void);
 * @param[in] key: key to disable irq
 */
 void hw_irq_enable(uint32_t key);
+
+/**
+* @brief This function return number of unused bytes on the stack
+* @return Stack space never used
+*/
+uint32_t hw_get_stack_free_space(void);
 #endif /* HW_20261120 */
