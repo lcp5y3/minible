@@ -6,7 +6,9 @@
 *
 */
 
+#include <zephyr/irq.h>
 #include "drivers/hw.h"
+#include "mdk/nrf52833.h"
 
 /* macros ******************************************************************* */
 /* constants **************************************************************** */
@@ -18,6 +20,19 @@
 /* entry points ************************************************************* */
 
 void hw_init(void){}
+
+void hw_reset(void){
+  irq_lock();
+  NVIC_SystemReset();
+}
+
+uint32_t hw_irq_disable(void){
+  return irq_lock();
+}
+
+void hw_irq_enable(uint32_t key){
+  irq_unlock(key);
+}
 /*******************************************************************************
 *                       PRIVATE FUNCTIONS
 *******************************************************************************/
