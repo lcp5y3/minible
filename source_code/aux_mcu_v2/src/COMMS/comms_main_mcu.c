@@ -153,7 +153,9 @@ void comms_main_mcu_send_message(volatile aux_mcu_message_t* message, uint16_t m
     logic_sleep_wakeup_main_mcu_if_needed();
     
     /* Wait for no comms release */
-    while (platform_io_is_no_comms_asserted() == RETURN_OK);
+    // @fixme IO and serial RTS/CTS
+    assert(0);
+    // while (platform_io_is_no_comms_asserted() == RETURN_OK);
     
     /* The function below does wait for a previous transfer to finish and does check for no comms */
     serial_send(message);
@@ -205,7 +207,8 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
         comms_main_mcu_message_for_main_replies.payload_length1 = sizeof(aux_plat_details_message_t);
         comms_main_mcu_message_for_main_replies.aux_details_message.aux_fw_ver_major = FW_MAJOR;
         comms_main_mcu_message_for_main_replies.aux_details_message.aux_fw_ver_minor = FW_MINOR;
-        comms_main_mcu_message_for_main_replies.aux_details_message.aux_did_register = DSU->DID.reg;
+        // @fixme what is DSU ? check microchip datasheet
+        // comms_main_mcu_message_for_main_replies.aux_details_message.aux_did_register = DSU->DID.reg;
         comms_main_mcu_message_for_main_replies.aux_details_message.aux_uid_registers[0] = *(uint32_t*)0x0080A00C;
         comms_main_mcu_message_for_main_replies.aux_details_message.aux_uid_registers[1] = *(uint32_t*)0x0080A040;
         comms_main_mcu_message_for_main_replies.aux_details_message.aux_uid_registers[2] = *(uint32_t*)0x0080A044;
@@ -215,30 +218,31 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
         /* Check if BLE is enabled */
         if (logic_is_ble_enabled() != FALSE)
         {
+            // @fixme BLE
             /* Blusdk lib version */
-            comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_lib_maj = BLE_SDK_MAJOR_NO(BLE_SDK_VERSION);
-            comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_lib_min = BLE_SDK_MINOR_NO(BLE_SDK_VERSION);
+            // comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_lib_maj = BLE_SDK_MAJOR_NO(BLE_SDK_VERSION);
+            // comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_lib_min = BLE_SDK_MINOR_NO(BLE_SDK_VERSION);
             
-            /* Try to get fw version */
-            uint32_t blusdk_fw_ver;
-            if(at_ble_firmware_version_get(&blusdk_fw_ver) == AT_BLE_SUCCESS)
-            {
-                comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_maj = BLE_SDK_MAJOR_NO(blusdk_fw_ver);
-                comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_min = BLE_SDK_MINOR_NO(blusdk_fw_ver);
-                comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_build = BLE_SDK_BUILD_NO(blusdk_fw_ver);
+            // /* Try to get fw version */
+            // uint32_t blusdk_fw_ver;
+            // if(at_ble_firmware_version_get(&blusdk_fw_ver) == AT_BLE_SUCCESS)
+            // {
+            //     comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_maj = BLE_SDK_MAJOR_NO(blusdk_fw_ver);
+            //     comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_min = BLE_SDK_MINOR_NO(blusdk_fw_ver);
+            //     comms_main_mcu_message_for_main_replies.aux_details_message.blusdk_fw_build = BLE_SDK_BUILD_NO(blusdk_fw_ver);
                 
-                /* Getting RF version */
-                at_ble_rf_version_get((uint32_t*)&comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_rf_ver);
+            //     /* Getting RF version */
+            //     at_ble_rf_version_get((uint32_t*)&comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_rf_ver);
                 
-                /* ATBTLC1000 chip ID */
-                at_ble_chip_id_get((uint32_t*)&comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_chip_id);
+            //     /* ATBTLC1000 chip ID */
+            //     at_ble_chip_id_get((uint32_t*)&comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_chip_id);
                 
-                /* ATBTLC address */
-                at_ble_addr_t atbtlc_address;
-                atbtlc_address.type = AT_BLE_ADDRESS_PUBLIC;
-                at_ble_addr_get(&atbtlc_address);
-                memcpy((void*)comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_address, (void*)atbtlc_address.addr, sizeof(atbtlc_address.addr));
-            }
+            //     /* ATBTLC address */
+            //     at_ble_addr_t atbtlc_address;
+            //     atbtlc_address.type = AT_BLE_ADDRESS_PUBLIC;
+            //     at_ble_addr_get(&atbtlc_address);
+            //     memcpy((void*)comms_main_mcu_message_for_main_replies.aux_details_message.atbtlc_address, (void*)atbtlc_address.addr, sizeof(atbtlc_address.addr));
+            // }
         }
         
         /* Send message */
@@ -247,22 +251,25 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
     else if (message->message_type == AUX_MCU_MSG_TYPE_NIMH_CHARGE)
     {
         /* Return charging status */
-        comms_main_mcu_message_for_main_replies.message_type = AUX_MCU_MSG_TYPE_NIMH_CHARGE;
-        comms_main_mcu_message_for_main_replies.payload_length1 = sizeof(nimh_charge_message_t);
-        comms_main_mcu_message_for_main_replies.nimh_charge_message.charge_status = logic_battery_get_charging_status();
-        comms_main_mcu_message_for_main_replies.nimh_charge_message.battery_voltage = logic_battery_get_vbat();
-        comms_main_mcu_message_for_main_replies.nimh_charge_message.charge_current = logic_battery_get_charging_current();
-        comms_main_mcu_message_for_main_replies.nimh_charge_message.dac_data_reg = platform_io_get_dac_data_register_set();
-        comms_main_mcu_message_for_main_replies.nimh_charge_message.stepdown_voltage = logic_battery_get_stepdown_voltage();
+        // @fixme IO battery is now manage by main mcu ?
+        // comms_main_mcu_message_for_main_replies.message_type = AUX_MCU_MSG_TYPE_NIMH_CHARGE;
+        // comms_main_mcu_message_for_main_replies.payload_length1 = sizeof(nimh_charge_message_t);
+        // comms_main_mcu_message_for_main_replies.nimh_charge_message.charge_status = logic_battery_get_charging_status();
+        // comms_main_mcu_message_for_main_replies.nimh_charge_message.battery_voltage = logic_battery_get_vbat();
+        // comms_main_mcu_message_for_main_replies.nimh_charge_message.charge_current = logic_battery_get_charging_current();
+        // comms_main_mcu_message_for_main_replies.nimh_charge_message.dac_data_reg = platform_io_get_dac_data_register_set();
+        // comms_main_mcu_message_for_main_replies.nimh_charge_message.stepdown_voltage = logic_battery_get_stepdown_voltage();
         
-        /* Send message */
-        comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
+        // /* Send message */
+        // comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
     }
     else if (message->message_type == AUX_MCU_MSG_TYPE_BOOTLOADER)
     {
         if (message->bootloader_message.command == BOOTLOADER_START_PROGRAMMING_COMMAND)
         {
-            main_set_bootloader_flag();
+            // @fixme bootloader flag must be reimplemented ?
+            // main_set_bootloader_flag();
+            assert(0);
             hw_reset();
         }
     }
@@ -330,51 +337,52 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
         comms_main_mcu_message_for_main_replies.payload_length1 = sizeof(uint16_t);
         comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
     }
-    else if (message->message_type == AUX_MCU_MSG_TYPE_BLE_CMD)
-    {
-        switch(message->ble_message.message_id)
-        {
-            case BLE_MESSAGE_CMD_ENABLE:
-            {
-                /* Enable BLE */
-                logic_set_bluetooth_to_be_enabled(&message->ble_message.dis_device_information);
-                break;
-            }
-            case BLE_MESSAGE_CLEAR_BOND_INFO:
-            {
-                logic_bluetooth_clear_bonding_information();
+    // @fixme BLE
+    // else if (message->message_type == AUX_MCU_MSG_TYPE_BLE_CMD)
+    // {
+    //     switch(message->ble_message.message_id)
+    //     {
+    //         case BLE_MESSAGE_CMD_ENABLE:
+    //         {
+    //             /* Enable BLE */
+    //             logic_set_bluetooth_to_be_enabled(&message->ble_message.dis_device_information);
+    //             break;
+    //         }
+    //         case BLE_MESSAGE_CLEAR_BOND_INFO:
+    //         {
+    //             logic_bluetooth_clear_bonding_information();
                 
-                /* Inform main MCU */
-                comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_BONDING_CLEARED, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);  
-                break;
-            }
-            case BLE_MESSAGE_ENABLE_PAIRING:
-            {
-                logic_bluetooth_set_open_to_pairing_bool(TRUE);
-                break;
-            }
-            case BLE_MESSAGE_DISABLE_PAIRING:
-            {
-                logic_bluetooth_set_open_to_pairing_bool(FALSE);
-                break;
-            }
-            case BLE_MESSAGE_DISCONNECT_FOR_NEXT:
-            {
-                /* Where we actually connected to something? */
-                if (logic_bluetooth_temporarily_ban_connected_device() == RETURN_OK)
-                {
-                    /* No status messsage, only a notification of disconnection */
-                    comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_BLE_DISCONNECTED, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);                    
-                }
-                break;
-            }
-            default:
-            {
-                comms_main_mcu_invalid_message_received_from_main = TRUE;
-                break;
-            }
-        }
-    }
+    //             /* Inform main MCU */
+    //             comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_BONDING_CLEARED, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);  
+    //             break;
+    //         }
+    //         case BLE_MESSAGE_ENABLE_PAIRING:
+    //         {
+    //             logic_bluetooth_set_open_to_pairing_bool(TRUE);
+    //             break;
+    //         }
+    //         case BLE_MESSAGE_DISABLE_PAIRING:
+    //         {
+    //             logic_bluetooth_set_open_to_pairing_bool(FALSE);
+    //             break;
+    //         }
+    //         case BLE_MESSAGE_DISCONNECT_FOR_NEXT:
+    //         {
+    //             /* Where we actually connected to something? */
+    //             if (logic_bluetooth_temporarily_ban_connected_device() == RETURN_OK)
+    //             {
+    //                 /* No status messsage, only a notification of disconnection */
+    //                 comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_BLE_DISCONNECTED, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);                    
+    //             }
+    //             break;
+    //         }
+    //         default:
+    //         {
+    //             comms_main_mcu_invalid_message_received_from_main = TRUE;
+    //             break;
+    //         }
+    //     }
+    // }
     else if (message->message_type == AUX_MCU_MSG_TYPE_MAIN_MCU_CMD)
     {
         switch(message->main_mcu_command_message.command)
@@ -428,7 +436,9 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 comms_usb_clear_enumerated();
                 
                 /* Attach USB resistors */
-                udc_attach();
+                // @fixme USB
+                assert(0);
+                // udc_attach();
                 
                 /* Inform main MCU */
                 comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_ATTACH_CMD_RCVD, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);                
@@ -438,7 +448,9 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
             {
                 /* Detach USB resistors */
                 comms_usb_clear_enumerated();
-                udc_detach();
+                // @fixme USB
+                assert(0);
+                // udc_detach();
                 
                 /* Stop charging if we are */
                 logic_battery_stop_charging();
@@ -452,11 +464,12 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
             }
             case MAIN_MCU_COMMAND_DISABLE_BLE:
             {
+                // @fixme BLE
                 /* Enable BLE */
-                if (logic_is_ble_enabled() != FALSE)
-                {
-                    logic_bluetooth_set_disable_flag();
-                }
+                // if (logic_is_ble_enabled() != FALSE)
+                // {
+                //     logic_bluetooth_set_disable_flag();
+                // }
                 break;
             }
             case MAIN_MCU_COMMAND_NIMH_CHG_SLW_STRT:
@@ -519,16 +532,17 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 /* Update BLE status payload */
                 if (logic_is_ble_enabled() != FALSE)
                 {
+                    // @fixme BLE
                     /* Inform BLE is enabled */
-                    comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = TRUE;
+                    // comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = TRUE;
                     
-                    /* Try to get fw version */
-                    uint32_t blusdk_fw_ver;
-                    if(at_ble_firmware_version_get(&blusdk_fw_ver) == AT_BLE_SUCCESS)
-                    {
-                        /* Inform BLE seems to be operational */
-                        comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[1] = TRUE;
-                    }
+                    // /* Try to get fw version */
+                    // uint32_t blusdk_fw_ver;
+                    // if(at_ble_firmware_version_get(&blusdk_fw_ver) == AT_BLE_SUCCESS)
+                    // {
+                    //     /* Inform BLE seems to be operational */
+                    //     comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[1] = TRUE;
+                    // }
                 }
                 
                 /* Incorrect message received flag */
@@ -536,7 +550,8 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 comms_main_mcu_invalid_message_received_from_main = FALSE;
                 
                 /* Too many cb timers requested flag */
-                comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[3] = timer_get_and_clear_too_many_cb_timers_requested_flag();
+                // @fixme timer -> this seem not in used anymore ?
+                comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[3] = 0; //timer_get_and_clear_too_many_cb_timers_requested_flag();
                 
                 /* ADC watchdog fired flag */
                 comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[4] = comms_main_mcu_adc_watchdog_fired;
@@ -549,36 +564,48 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
             case MAIN_MCU_COMMAND_NO_COMMS_UNAV:
             {
                 /* No comms signal unavailable */
-                platform_io_disable_no_comms_signal();
-                logic_set_nocomms_unavailable();
-                comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_NO_COMMS_INFO_RCVD, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);
+                //fixme IO check how this work in prev version
+                assert(0);
+                // platform_io_disable_no_comms_signal();
+                // logic_set_nocomms_unavailable();
+                // comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_NO_COMMS_INFO_RCVD, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);
                 break;
             }
             case MAIN_MCU_COMMAND_DTM_RX_START:
             {
+                // @fixme BLE
+                assert(0);
                 /* ble_manager will send the event to main MCU */
-                debug_dtm_rx(message->main_mcu_command_message.payload_as_uint16[0]);
+                // debug_dtm_rx(message->main_mcu_command_message.payload_as_uint16[0]);
                 break;
             }
             case MAIN_MCU_COMMAND_TX_TONE_CONT:
             {
+                // @fixme BLE
+                assert(0);
                 /* ble_manager will send the event to main MCU */
-                debug_tx_band_send(message->main_mcu_command_message.payload_as_uint16[0], message->main_mcu_command_message.payload_as_uint16[1], message->main_mcu_command_message.payload_as_uint16[2]);
+                // debug_tx_band_send(message->main_mcu_command_message.payload_as_uint16[0], message->main_mcu_command_message.payload_as_uint16[1], message->main_mcu_command_message.payload_as_uint16[2]);
                 break;
             }
             case MAIN_MCU_COMMAND_DTM_STOP:
             {
-                debug_tx_stop_continuous_tone();
+                // @fixme BLE
+                assert(0);
+                // debug_tx_stop_continuous_tone();
                 break;
             }
             case MAIN_MCU_COMMAND_FORCE_CHARGE_VOLT:
             {
-                logic_battery_debug_force_charge_voltage(message->main_mcu_command_message.payload_as_uint16[0]);
+                // @fixme IO 
+                assert(0);
+                // logic_battery_debug_force_charge_voltage(message->main_mcu_command_message.payload_as_uint16[0]);
                 break;
             }
             case MAIN_MCU_COMMAND_STOP_FORCE_CHARGE:
             {
-                logic_battery_debug_stop_charge();
+                // @fixme IO
+                assert(0);
+                // logic_battery_debug_stop_charge();
                 break;
             }
             case MAIN_MCU_COMMAND_FUNC_TEST:
@@ -590,144 +617,148 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 comms_main_mcu_message_for_main_replies.payload_length1 = sizeof(comms_main_mcu_message_for_main_replies.aux_mcu_event_message.event_id) + sizeof(uint8_t);
                 
                 /* Use the bluetooth start time to discharge the ldo step down output capacitor */
-                platform_io_set_high_cur_sense_as_pull_down();
+                // @fixme IO
+                // platform_io_set_high_cur_sense_as_pull_down();
                 
                 /* Functional test: start by turning on bluetooth */
-                uint32_t blusdk_fw_ver;
-                dis_device_information_t debug_device_information = {.mac_address = {0xDE, 0xAD, 0xBE, 0xEF, 0x12, 0x13}, .fw_major = 0, .fw_minor = 0, .serial_number = 0, .bundle_version = 0, .custom_device_name = {'f', 'u', 'n', 'c', 't', 'e', 's', 't', 0}};
-                logic_bluetooth_start_bluetooth(&debug_device_information);
-                if ((ble_sdk_version() == 0) || (at_ble_firmware_version_get(&blusdk_fw_ver) != AT_BLE_SUCCESS))
-                {
-                    comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 1;
-                    comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
-                    break;
-                }
+                // @fixme BLE
+                // uint32_t blusdk_fw_ver;
+                // dis_device_information_t debug_device_information = {.mac_address = {0xDE, 0xAD, 0xBE, 0xEF, 0x12, 0x13}, .fw_major = 0, .fw_minor = 0, .serial_number = 0, .bundle_version = 0, .custom_device_name = {'f', 'u', 'n', 'c', 't', 'e', 's', 't', 0}};
+                // logic_bluetooth_start_bluetooth(&debug_device_information);
+                // if ((ble_sdk_version() == 0) || (at_ble_firmware_version_get(&blusdk_fw_ver) != AT_BLE_SUCCESS))
+                // {
+                //     comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 1;
+                //     comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
+                //     break;
+                // }
                 
-                /* Then set the device in DTM RX mode on channel 21 */
-                debug_dtm_rx(21);
+                // /* Then set the device in DTM RX mode on channel 21 */
+                // debug_dtm_rx(21);
                 
-                /* Set the high current sense pin as its original purpose */
-                platform_io_set_high_cur_sense_as_sense();
-                timer_start_timer(TIMER_TIMEOUT_FUNCTS, 500);
-                while (timer_has_timer_expired(TIMER_TIMEOUT_FUNCTS, FALSE) != TIMER_EXPIRED)
-                {
-                    ble_event_task();
-                }
+                // /* Set the high current sense pin as its original purpose */
+                // platform_io_set_high_cur_sense_as_sense();
+                // timer_start_timer(TIMER_TIMEOUT_FUNCTS, 500);
+                // while (timer_has_timer_expired(TIMER_TIMEOUT_FUNCTS, FALSE) != TIMER_EXPIRED)
+                // {
+                //     ble_event_task();
+                // }
                 
+                // @fixme IO
                 /* Get ADC conversion result */
-                while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                platform_io_get_cursense_conversion_result(TRUE);
-                while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                uint32_t cur_sense_vs = platform_io_get_cursense_conversion_result(TRUE);
-                volatile int16_t high_voltage = (int16_t)(cur_sense_vs >> 16);
-                volatile int16_t low_voltage = (int16_t)cur_sense_vs;
+                // while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                // platform_io_get_cursense_conversion_result(TRUE);
+                // while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                // uint32_t cur_sense_vs = platform_io_get_cursense_conversion_result(TRUE);
+                // volatile int16_t high_voltage = (int16_t)(cur_sense_vs >> 16);
+                // volatile int16_t low_voltage = (int16_t)cur_sense_vs;
                 
-                /* Check for 0V */
-                if (high_voltage > 123)
-                {
-                    platform_io_disable_step_down();
-                    comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 3;
-                    comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
-                    break;
-                }
+                // /* Check for 0V */
+                // if (high_voltage > 123)
+                // {
+                //     platform_io_disable_step_down();
+                //     comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 3;
+                //     comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
+                //     break;
+                // }
                 
-                /* Battery charging tests: set charging LDO to max voltage without enabling charge mosfets and make sure there's no charging current */
-                platform_io_enable_step_down(1800);
+                // /* Battery charging tests: set charging LDO to max voltage without enabling charge mosfets and make sure there's no charging current */
+                // platform_io_enable_step_down(1800);
                 
-                /* Discard first measurement */
-                while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                platform_io_get_cursense_conversion_result(TRUE);
+                // /* Discard first measurement */
+                // while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                // platform_io_get_cursense_conversion_result(TRUE);
                 
-                /* Measure charging current */
-                while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                cur_sense_vs = platform_io_get_cursense_conversion_result(FALSE);
-                high_voltage = (int16_t)(cur_sense_vs >> 16);
-                low_voltage = (int16_t)cur_sense_vs;
+                // /* Measure charging current */
+                // while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                // cur_sense_vs = platform_io_get_cursense_conversion_result(FALSE);
+                // high_voltage = (int16_t)(cur_sense_vs >> 16);
+                // low_voltage = (int16_t)cur_sense_vs;
                 
-                /* Charging current? (check for 40mA) */
-                if ((high_voltage - low_voltage) > 100)
-                {
-                    platform_io_disable_step_down();
-                    comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 3;
-                    comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
-                    break;                    
-                }    
+                // /* Charging current? (check for 40mA) */
+                // if ((high_voltage - low_voltage) > 100)
+                // {
+                //     platform_io_disable_step_down();
+                //     comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 3;
+                //     comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
+                //     break;                    
+                // }    
                 
-                /* Set voltage at a reasonable value */
-                uint16_t current_charge_voltage = 1200;
-                platform_io_get_cursense_conversion_result(TRUE);
-                platform_io_update_step_down_voltage(current_charge_voltage);
-                timer_delay_ms(5);
+                // /* Set voltage at a reasonable value */
+                // uint16_t current_charge_voltage = 1200;
+                // platform_io_get_cursense_conversion_result(TRUE);
+                // platform_io_update_step_down_voltage(current_charge_voltage);
+                // timer_delay_ms(5);
                 
-                /* Start charging! */
-                platform_io_enable_charge_mosfets();
+                // /* Start charging! */
+                // platform_io_enable_charge_mosfets();
                 
-                /* Discard first measurement */
-                while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                platform_io_get_cursense_conversion_result(TRUE);
+                // /* Discard first measurement */
+                // while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                // platform_io_get_cursense_conversion_result(TRUE);
                 
-                /* Increase the voltage until we get some current (40mA) */
-                while (TRUE)
-                {
-                    while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
-                    cur_sense_vs = platform_io_get_cursense_conversion_result(FALSE);
-                    high_voltage = (int16_t)(cur_sense_vs >> 16);
-                    low_voltage = (int16_t)cur_sense_vs;
+                // /* Increase the voltage until we get some current (40mA) */
+                // while (TRUE)
+                // {
+                //     while (platform_io_is_current_sense_conversion_result_ready() == FALSE);
+                //     cur_sense_vs = platform_io_get_cursense_conversion_result(FALSE);
+                //     high_voltage = (int16_t)(cur_sense_vs >> 16);
+                //     low_voltage = (int16_t)cur_sense_vs;
                     
-                    if ((high_voltage > low_voltage) && ((high_voltage - low_voltage) > LOGIC_BATTERY_CUR_FOR_ST_RAMP_END))
-                    {
-                        /* All good! */
-                        break;
-                    }
-                    else
-                    {
-                        /* Increase charge voltage */
-                        current_charge_voltage += 10;
+                //     if ((high_voltage > low_voltage) && ((high_voltage - low_voltage) > LOGIC_BATTERY_CUR_FOR_ST_RAMP_END))
+                //     {
+                //         /* All good! */
+                //         break;
+                //     }
+                //     else
+                //     {
+                //         /* Increase charge voltage */
+                //         current_charge_voltage += 10;
                         
-                        /* Check for over voltage - may be caused by disconnected charge path */
-                        if ((low_voltage >= LOGIC_BATTERY_MAX_V_FOR_ST_RAMP) || (current_charge_voltage > 1650))
-                        {
-                            comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 2;
-                            break;
-                        }
-                        else
-                        {
-                            /* Increment voltage */
-                            platform_io_update_step_down_voltage(current_charge_voltage);
-                            platform_io_get_cursense_conversion_result(TRUE);
-                        }
-                    }
-                }
+                //         /* Check for over voltage - may be caused by disconnected charge path */
+                //         if ((low_voltage >= LOGIC_BATTERY_MAX_V_FOR_ST_RAMP) || (current_charge_voltage > 1650))
+                //         {
+                //             comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 2;
+                //             break;
+                //         }
+                //         else
+                //         {
+                //             /* Increment voltage */
+                //             platform_io_update_step_down_voltage(current_charge_voltage);
+                //             platform_io_get_cursense_conversion_result(TRUE);
+                //         }
+                //     }
+                // }
                 
-                /* Disable DC/DC and mosfets */
-                platform_io_disable_charge_mosfets();
-                timer_delay_ms(1);
-                platform_io_disable_step_down();
-                platform_io_get_cursense_conversion_result(TRUE);
+                // /* Disable DC/DC and mosfets */
+                // platform_io_disable_charge_mosfets();
+                // timer_delay_ms(1);
+                // platform_io_disable_step_down();
+                // platform_io_get_cursense_conversion_result(TRUE);
                 
+                // @fixme BLE
                 /* Another bluetooth test just to make sure */
-                if ((ble_sdk_version() == 0) || (at_ble_firmware_version_get(&blusdk_fw_ver) != AT_BLE_SUCCESS))
-                {
-                    comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 1;
-                    comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
-                    break;
-                }
+                // if ((ble_sdk_version() == 0) || (at_ble_firmware_version_get(&blusdk_fw_ver) != AT_BLE_SUCCESS))
+                // {
+                //     comms_main_mcu_message_for_main_replies.aux_mcu_event_message.payload[0] = 1;
+                //     comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));
+                //     break;
+                // }
                 
                 /* Send functional test result */
-                comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));      
+                // comms_main_mcu_send_message((void*)&comms_main_mcu_message_for_main_replies, (uint16_t)sizeof(comms_main_mcu_message_for_main_replies));      
                 
-                /* Check for received packets */
-                debug_tx_stop_continuous_tone();
+                // /* Check for received packets */
+                // debug_tx_stop_continuous_tone();
                 
-                /* Give some time for main MCU to deal with the answer, knowing that we'll automatically send it the result of DTM RX */
-                timer_delay_ms(1000);
+                // /* Give some time for main MCU to deal with the answer, knowing that we'll automatically send it the result of DTM RX */
+                // timer_delay_ms(1000);
                 
-                /* Give it a second to automatically send DTM RX report */
-                timer_start_timer(TIMER_TIMEOUT_FUNCTS, 1000);
-                while (timer_has_timer_expired(TIMER_TIMEOUT_FUNCTS, FALSE) != TIMER_EXPIRED)
-                {
-                    ble_event_task();
-                }
+                // /* Give it a second to automatically send DTM RX report */
+                // timer_start_timer(TIMER_TIMEOUT_FUNCTS, 1000);
+                // while (timer_has_timer_expired(TIMER_TIMEOUT_FUNCTS, FALSE) != TIMER_EXPIRED)
+                // {
+                //     ble_event_task();
+                // }
                 
                 break;          
             }
@@ -782,102 +813,111 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
 ret_type_te comms_main_mcu_routine(BOOL wait_for_blectrl_fido2_rng, uint16_t expected_message_type)
 {
     /* First: deal with fully received messages */
-    if (dma_main_mcu_usb_msg_received != FALSE)
-    {
-        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-        dma_main_mcu_usb_msg_received = FALSE;
+    // @fixme USB
+    // if (dma_main_mcu_usb_msg_received != FALSE)
+    // {
+    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+    //     dma_main_mcu_usb_msg_received = FALSE;
         
-        if (comms_main_mcu_usb_msg_answered_using_first_bytes == FALSE)
-        {
-            comms_raw_hid_send_hid_message(USB_INTERFACE, (aux_mcu_message_t*)&dma_main_mcu_usb_rcv_message);
-        }
-    }
-    if (dma_main_mcu_ble_msg_received != FALSE)
-    {
-        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-        dma_main_mcu_ble_msg_received = FALSE;
+    //     if (comms_main_mcu_usb_msg_answered_using_first_bytes == FALSE)
+    //     {
+    //         comms_raw_hid_send_hid_message(USB_INTERFACE, (aux_mcu_message_t*)&dma_main_mcu_usb_rcv_message);
+    //     }
+    // }
+    // @fixme BLE
+    // if (dma_main_mcu_ble_msg_received != FALSE)
+    // {
+    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+    //     dma_main_mcu_ble_msg_received = FALSE;
         
-        if (comms_main_mcu_ble_msg_answered_using_first_bytes == FALSE)
-        {
-            comms_raw_hid_send_hid_message(BLE_INTERFACE, (aux_mcu_message_t*)&dma_main_mcu_ble_rcv_message);
-        }
-    }
-    if (dma_main_mcu_fido_blectrl_rng_msg_received != FALSE)
-    {
-        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-        dma_main_mcu_fido_blectrl_rng_msg_received = FALSE;
+    //     if (comms_main_mcu_ble_msg_answered_using_first_bytes == FALSE)
+    //     {
+    //         comms_raw_hid_send_hid_message(BLE_INTERFACE, (aux_mcu_message_t*)&dma_main_mcu_ble_rcv_message);
+    //     }
+    // }
+    // @fixme FIDO
+    // if (dma_main_mcu_fido_blectrl_rng_msg_received != FALSE)
+    // {
+    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+    //     dma_main_mcu_fido_blectrl_rng_msg_received = FALSE;
         
-        if (comms_main_mcu_fido_blectrl_rng_msg_answered_using_first_bytes == FALSE)
-        {
-            if ((wait_for_blectrl_fido2_rng != FALSE) && (dma_main_mcu_fido_blectrl_rng_message.message_type == expected_message_type))
-            {
-                /* Did we receive a please retry from the main mcu? */
-                if ((dma_main_mcu_fido_blectrl_rng_message.message_type == AUX_MCU_MSG_TYPE_FIDO2) && (dma_main_mcu_fido_blectrl_rng_message.fido2_message.message_type == AUX_MCU_FIDO2_RETRY))
-                {
-                    comms_main_mcu_send_message(&main_mcu_send_message, sizeof(main_mcu_send_message));
-                }
-                else
-                {
-                    memcpy((void*)&comms_main_mcu_temp_message, (void*)&dma_main_mcu_fido_blectrl_rng_message, sizeof(comms_main_mcu_temp_message));
-                    return RETURN_OK;
-                }
-            }
-            else
-            {
-                comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&dma_main_mcu_fido_blectrl_rng_message);
-            }
-        }
-    }
-    if (dma_main_mcu_other_msg_received != FALSE)
-    {
-        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-        dma_main_mcu_other_msg_received = FALSE;
+    //     if (comms_main_mcu_fido_blectrl_rng_msg_answered_using_first_bytes == FALSE)
+    //     {
+    //         if ((wait_for_blectrl_fido2_rng != FALSE) && (dma_main_mcu_fido_blectrl_rng_message.message_type == expected_message_type))
+    //         {
+    //             /* Did we receive a please retry from the main mcu? */
+    //             if ((dma_main_mcu_fido_blectrl_rng_message.message_type == AUX_MCU_MSG_TYPE_FIDO2) && (dma_main_mcu_fido_blectrl_rng_message.fido2_message.message_type == AUX_MCU_FIDO2_RETRY))
+    //             {
+    //                 comms_main_mcu_send_message(&main_mcu_send_message, sizeof(main_mcu_send_message));
+    //             }
+    //             else
+    //             {
+    //                 memcpy((void*)&comms_main_mcu_temp_message, (void*)&dma_main_mcu_fido_blectrl_rng_message, sizeof(comms_main_mcu_temp_message));
+    //                 return RETURN_OK;
+    //             }
+    //         }
+    //         else
+    //         {
+    //             comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&dma_main_mcu_fido_blectrl_rng_message);
+    //         }
+    //     }
+    // }
+    // @fixme SERIAL
+    // if (dma_main_mcu_other_msg_received != FALSE)
+    // {
+    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+    //     dma_main_mcu_other_msg_received = FALSE;
         
-        if (comms_main_mcu_other_msg_answered_using_first_bytes == FALSE)
-        {
-            comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&dma_main_mcu_other_message);
-        }
-    }
+    //     if (comms_main_mcu_other_msg_answered_using_first_bytes == FALSE)
+    //     {
+    //         comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&dma_main_mcu_other_message);
+    //     }
+    // }
     
     /* Second: see if we could deal with a packet in advance */
     /* Ongoing RX transfer received bytes */
-    uint16_t nb_received_bytes_for_ongoing_transfer = sizeof(dma_main_mcu_temp_rcv_message) - dma_main_mcu_get_remaining_bytes_for_rx_transfer();
+    //@fixme SERIAL
+    // If I understand: our msg are fixed size so if usefull part of msg is shorter we can start to deal
+    // with it before receiving all bytes ??? am I wrong ?
+    // uint16_t nb_received_bytes_for_ongoing_transfer = sizeof(dma_main_mcu_temp_rcv_message) - dma_main_mcu_get_remaining_bytes_for_rx_transfer();
     
     /* Depending on the message type, set the correct bool pointers */
     volatile BOOL* answered_with_the_first_bytes_pointer = &comms_main_mcu_other_msg_answered_using_first_bytes;
-    volatile BOOL* packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_other_msg_received;
-    if (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_USB)
-    {
-        answered_with_the_first_bytes_pointer = &comms_main_mcu_usb_msg_answered_using_first_bytes;
-        packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_usb_msg_received;
-    } 
-    else if (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_BLE)
-    {
-        answered_with_the_first_bytes_pointer = &comms_main_mcu_ble_msg_answered_using_first_bytes;
-        packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_ble_msg_received;
-    }
-    else if ((dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_FIDO2) || (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_RNG_TRANSFER) || (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_BLE_CMD))
-    {
-        answered_with_the_first_bytes_pointer = &comms_main_mcu_fido_blectrl_rng_msg_answered_using_first_bytes;
-        packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_fido_blectrl_rng_msg_received;        
-    }
+    //@fixme SERIAL
+    // volatile BOOL* packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_other_msg_received;
+    // if (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_USB)
+    // {
+    //     answered_with_the_first_bytes_pointer = &comms_main_mcu_usb_msg_answered_using_first_bytes;
+    //     packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_usb_msg_received;
+    // } 
+    // else if (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_BLE)
+    // {
+    //     answered_with_the_first_bytes_pointer = &comms_main_mcu_ble_msg_answered_using_first_bytes;
+    //     packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_ble_msg_received;
+    // }
+    // else if ((dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_FIDO2) || (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_RNG_TRANSFER) || (dma_main_mcu_temp_rcv_message.message_type == AUX_MCU_MSG_TYPE_BLE_CMD))
+    // {
+    //     answered_with_the_first_bytes_pointer = &comms_main_mcu_fido_blectrl_rng_msg_answered_using_first_bytes;
+    //     packet_fully_received_in_the_mean_time_pointer = &dma_main_mcu_fido_blectrl_rng_msg_received;        
+    // }
     
     /* Check if we should deal with this packet */    
     uint32_t key = hw_irq_disable();
     BOOL should_deal_with_packet = FALSE;
     
     /* Conditions: received more bytes than the payload length, didn't already reply using this method, received flag didn't arrive in the mean time */
-    if ((nb_received_bytes_for_ongoing_transfer >= sizeof(dma_main_mcu_temp_rcv_message.message_type) + sizeof(dma_main_mcu_temp_rcv_message.payload_length1) + dma_main_mcu_temp_rcv_message.payload_length1) && (*answered_with_the_first_bytes_pointer == FALSE) && ((sizeof(aux_mcu_message_t) - nb_received_bytes_for_ongoing_transfer) > 200) && (*packet_fully_received_in_the_mean_time_pointer == FALSE))
-    {
-        should_deal_with_packet = TRUE;
+    // @fixme SERIAL see prev section
+    // if ((nb_received_bytes_for_ongoing_transfer >= sizeof(dma_main_mcu_temp_rcv_message.message_type) + sizeof(dma_main_mcu_temp_rcv_message.payload_length1) + dma_main_mcu_temp_rcv_message.payload_length1) && (*answered_with_the_first_bytes_pointer == FALSE) && ((sizeof(aux_mcu_message_t) - nb_received_bytes_for_ongoing_transfer) > 200) && (*packet_fully_received_in_the_mean_time_pointer == FALSE))
+    // {
+    //     should_deal_with_packet = TRUE;
         
-        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-        *answered_with_the_first_bytes_pointer = TRUE;
+    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+    //     *answered_with_the_first_bytes_pointer = TRUE;
         
-        /* Copy message into dedicated buffer, as the message currently is in the dma temporary buffer. */
-        memset((void*)&comms_main_mcu_temp_message, 0, sizeof(comms_main_mcu_temp_message));
-        memcpy((void*)&comms_main_mcu_temp_message, (void*)&dma_main_mcu_temp_rcv_message, nb_received_bytes_for_ongoing_transfer);
-    }
+    //     /* Copy message into dedicated buffer, as the message currently is in the dma temporary buffer. */
+    //     memset((void*)&comms_main_mcu_temp_message, 0, sizeof(comms_main_mcu_temp_message));
+    //     memcpy((void*)&comms_main_mcu_temp_message, (void*)&dma_main_mcu_temp_rcv_message, nb_received_bytes_for_ongoing_transfer);
+    // }
     hw_irq_enable(key);
     
     /* First part of message */
