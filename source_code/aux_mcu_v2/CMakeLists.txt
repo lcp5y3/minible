@@ -15,11 +15,16 @@ include(cmake/tinycbor.cmake)
 
 target_include_directories(app PUBLIC
   src
+  src/COMMS
+  src/fido2
+  src/LOGIC
 )
 target_compile_options(app PUBLIC -Wno-main)
 target_compile_definitions(app PUBLIC __ASSERT_ON=1)
 target_sources(app PRIVATE
   src/main.c
+  src/COMMS/comms_main_mcu.c
 )
 target_link_libraries(app PUBLIC tinycbor)
 add_subdirectory(src/ports)
+
