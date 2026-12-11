@@ -3,8 +3,10 @@
 *    Created:  03/03/2018
 *    Author:   Mathieu Stephan
 */
+
 #include <string.h>
-#include <asf.h>
+
+// #include <asf.h>
 #include "comms_hid_msgs_debug.h"
 #include "platform_defines.h"
 #include "logic_bluetooth.h"
@@ -13,21 +15,22 @@
 #include "logic_keyboard.h"
 #include "comms_raw_hid.h"
 #include "logic_battery.h"
-#include "driver_timer.h"
-#include "driver_timer.h"
 #include "logic_sleep.h"
-#include "ble_manager.h"
-#include "ble_manager.h"
-#include "platform_io.h"
+// #include "ble_manager.h"
+// #include "platform_io.h"
 #include "logic_sleep.h"
-#include "at_ble_api.h"
-#include "ble_utils.h"
+// #include "at_ble_api.h"
+// #include "ble_utils.h"
 #include "defines.h"
-#include "debug.h"
+// #include "debug.h"
 #include "logic.h"
-#include "main.h"
-#include "dma.h"
-#include "udc.h"
+// #include "main.h"
+// #include "udc.h"
+
+#include "drivers/hw.h"
+#include "drivers/serial.h"
+#include "drivers/timer.h"
+
 /* Message about to be sent to main MCU */
 volatile aux_mcu_message_t main_mcu_send_message;
 /* Temporary message, used when dealing with message shorter than max size */
