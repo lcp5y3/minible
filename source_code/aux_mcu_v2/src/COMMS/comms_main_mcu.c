@@ -47,12 +47,15 @@ BOOL comms_main_mcu_invalid_message_received_from_main = FALSE;
 /* Flag set when adc watchdog fired */
 BOOL comms_main_mcu_adc_watchdog_fired = FALSE;
 
+void main_mcu_rx_cb(aux_mcu_message_t const * const msg){
+    
+}
 /*! \fn     comms_main_init_rx(void)
 *   \brief  Init communications with aux MCU
 */
 void comms_main_init_rx(void)
 {
-    dma_main_mcu_init_rx_transfer();
+    serial_init(main_mcu_rx_cb);
 }
 
 /*! \fn     comms_main_mcu_flag_adc_watchdog_fired(void)
@@ -87,7 +90,7 @@ aux_mcu_message_t* comms_main_mcu_get_temp_rx_message_object_pt(void)
 void comms_main_mcu_get_empty_packet_ready_to_be_sent(aux_mcu_message_t** message_pt_pt, uint16_t message_type)
 {
     /* Wait for possible ongoing message to be sent */
-    dma_wait_for_main_mcu_packet_sent();
+    serial_wait_tx_ready();
     
     /* Get pointer to our message to be sent buffer */
     aux_mcu_message_t* temp_tx_message_pt = (aux_mcu_message_t*)&main_mcu_send_message;
@@ -108,7 +111,7 @@ void comms_main_mcu_get_empty_packet_ready_to_be_sent(aux_mcu_message_t** messag
 */
 void comms_main_mcu_send_simple_event(uint16_t event_id)
 {
-    dma_wait_for_main_mcu_packet_sent();
+    serial_wait_tx_ready();
     memset((void*)&main_mcu_send_message, 0x00, sizeof(main_mcu_send_message));
     main_mcu_send_message.aux_mcu_event_message.event_id = event_id;
     main_mcu_send_message.message_type = AUX_MCU_MSG_TYPE_AUX_MCU_EVENT;
@@ -123,7 +126,7 @@ void comms_main_mcu_send_simple_event(uint16_t event_id)
 */
 void comms_main_mcu_send_simple_event_alt_buffer(uint16_t event_id, aux_mcu_message_t* buffer)
 {
-    dma_wait_for_main_mcu_packet_sent();
+    serial_wait_tx_ready();
     memset(buffer, 0, sizeof(*buffer));
     buffer->aux_mcu_event_message.event_id = event_id;
     buffer->message_type = AUX_MCU_MSG_TYPE_AUX_MCU_EVENT;
@@ -140,10 +143,11 @@ void comms_main_mcu_send_simple_event_alt_buffer(uint16_t event_id, aux_mcu_mess
 void comms_main_mcu_send_message(volatile aux_mcu_message_t* message, uint16_t message_length)
 {
     /* Wait for possible previous message to be sent */
-    dma_wait_for_main_mcu_packet_sent();
+    serial_wait_tx_ready();
     
-    /* DMA receive and beginning of interrupt was measured at 3.5us on main MCU side + adding reading delay & incertainty */
-    DELAYUS(15);
+    // @fixme
+    // /* DMA receive and beginning of interrupt was measured at 3.5us on main MCU side + adding reading delay & incertainty */
+    // DELAYUS(15);
     
     /* Wake-up main MCU if it is currently sleeping */
     logic_sleep_wakeup_main_mcu_if_needed();
@@ -152,7 +156,7 @@ void comms_main_mcu_send_message(volatile aux_mcu_message_t* message, uint16_t m
     while (platform_io_is_no_comms_asserted() == RETURN_OK);
     
     /* The function below does wait for a previous transfer to finish and does check for no comms */
-    dma_main_mcu_init_tx_transfer((void*)&AUXMCU_SERCOM->USART.DATA.reg, (void*)message, sizeof(aux_mcu_message_t));    
+    serial_send(message);
 }
 
 /*! \fn     comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message)
@@ -184,11 +188,13 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
     }
     
     /* If the message being sent to the main MCU is from the same buffer we're planning to use, wait for it to be sent */
-    if (dma_get_pointer_to_message_being_sent_to_main_mcu() == &comms_main_mcu_message_for_main_replies)
-    {
-        dma_wait_for_main_mcu_packet_sent();
-    }
-    
+    // @fixme
+    // if (dma_get_pointer_to_message_being_sent_to_main_mcu() == &comms_main_mcu_message_for_main_replies)
+    // {
+    //     dma_wait_for_main_mcu_packet_sent();
+    // }
+    serial_wait_tx_ready();
+
     /* Clear message */
     memset((void*)&comms_main_mcu_message_for_main_replies, 0x00, sizeof(comms_main_mcu_message_for_main_replies));
     
@@ -380,7 +386,7 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
                 
                 /* Send ACK */
                 comms_main_mcu_send_simple_event_alt_buffer(AUX_MCU_EVENT_SLEEP_RECEIVED, (aux_mcu_message_t*)&comms_main_mcu_message_for_main_replies);
-                dma_wait_for_main_mcu_packet_sent();
+                serial_wait_tx_ready();
                 
                 /* Set main mcu wake up timer */
                 timer_start_timer(TIMER_MAIN_MCU_WAKE_DELAY, 500);
@@ -499,7 +505,7 @@ void comms_main_mcu_deal_with_non_usb_non_ble_message(aux_mcu_message_t* message
             case MAIN_MCU_COMMAND_GET_STATUS:
             {
                 /* Wait for previous message send */
-                dma_wait_for_main_mcu_packet_sent();
+                serial_wait_tx_ready();
                 
                 /* Status request */
                 comms_main_mcu_message_for_main_replies.message_type = AUX_MCU_MSG_TYPE_AUX_MCU_EVENT;
