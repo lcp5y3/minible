@@ -51,7 +51,7 @@ void serial_init(serial_rx_cb_t cb){
     .flow_ctrl = UART_CFG_FLOW_CTRL_NONE,
   };
   int res = uart_configure(main_uart_device, &cfg);
-  LOG_ERR("uart conf: %d", res);
+  // LOG_ERR("uart conf: %d", res);
   __ASSERT(res == 0, "failed to configure uart");
   res = uart_callback_set(main_uart_device, main_uart_callback, NULL);
   __ASSERT(res == 0, "failed to set uart1 cb");
@@ -111,40 +111,21 @@ static void main_uart_callback(const struct device *dev, struct uart_event *evt,
     break;
   case UART_RX_RDY:
   {
+    LOG_DBG("rcv msg from main!");
     aux_mcu_message_t const * const msg = (aux_mcu_message_t *) &wbuff[wbuff_flipflop];
     rx_cb(msg);
-    // switch(msg->message_type){
-    //   case AUX_MCU_MSG_TYPE_USB:
-    //     dma_main_mcu_usb_msg_received = true;
-    //     memcpy_s((void *) &dma_main_mcu_usb_rcv_message
-    //              , sizeof(dma_main_mcu_usb_rcv_message)
-    //              , wbuff[wbuff_flipflop]
-    //              , WBUFF_SIZE);
-    //     LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
-    //     break;
-    //   case AUX_MCU_MSG_TYPE_BLE:
-    //   case AUX_MCU_MSG_TYPE_FIDO2:
-    //     LOG_ERR("Not implemented");
-    //     break;
-    //   case AUX_MCU_MSG_TYPE_MAIN_MCU_CMD:
-    //   default:
-    //     dma_main_mcu_other_msg_received = true;
-    //     memcpy_s((void *) &dma_main_mcu_other_message
-    //              , sizeof(dma_main_mcu_other_message)
-    //              , wbuff[wbuff_flipflop]
-    //              , WBUFF_SIZE);
-    //     LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
-    //     break;
-    // }
-    
   }
+    break;
+  case UART_RX_BUF_RELEASED: //0x4
+    wbuff_flipflop = 0;
+    break;
+  case UART_RX_DISABLED: //0x5
+    LOG_ERR("Uart RX disable: %d", uart_err_check(dev));
     break;
   case UART_RX_STOPPED: //0x6
     LOG_ERR("UART RX stopped: %d", uart_err_check(dev));
     break;
   case UART_TX_ABORTED: // 0x1
-  case UART_RX_BUF_RELEASED: //0x4
-  case UART_RX_DISABLED: //0x5
   default:
     LOG_WRN("Evt not managed: %#x", evt->type);
     break;
