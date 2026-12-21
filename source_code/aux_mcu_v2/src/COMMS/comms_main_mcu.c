@@ -140,7 +140,7 @@ void comms_main_mcu_send_simple_event_alt_buffer(uint16_t event_id, aux_mcu_mess
 *   \param  message_length  Message length
 *   \note   Transfer is done through DMA so data will be accessed after this function returns
 */
-void comms_main_mcu_send_message(volatile aux_mcu_message_t* message, uint16_t message_length)
+void comms_main_mcu_send_message(aux_mcu_message_t const * const message, uint16_t message_length)
 {
     /* Wait for possible previous message to be sent */
     serial_wait_tx_ready();
