@@ -4,6 +4,7 @@
 *    Author:   Mathieu Stephan
 */
 
+#include <stdbool.h>
 #include <string.h>
 
 // #include <asf.h>
@@ -31,6 +32,14 @@
 #include "drivers/serial.h"
 #include "drivers/timer.h"
 
+
+struct MainMcuMailBox {
+    bool is_new;
+    aux_mcu_message_t msg;
+};
+
+static volatile struct MainMcuMailBox main_mcu_usb_msg = {false, {0}};
+static volatile struct MainMcuMailBox main_mcu_other_msg = {false, {0}};
 /* Message about to be sent to main MCU */
 volatile aux_mcu_message_t main_mcu_send_message;
 /* Temporary message, used when dealing with message shorter than max size */
@@ -48,6 +57,25 @@ BOOL comms_main_mcu_invalid_message_received_from_main = FALSE;
 BOOL comms_main_mcu_adc_watchdog_fired = FALSE;
 
 void main_mcu_rx_cb(aux_mcu_message_t const * const msg){
+    switch(msg->message_type){
+      case AUX_MCU_MSG_TYPE_USB:
+        main_mcu_usb_msg.is_new = true;
+        memcpy((void *) &main_mcu_usb_msg.msg, msg,
+                sizeof(main_mcu_usb_msg.msg));
+        // LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
+        break;
+      case AUX_MCU_MSG_TYPE_BLE:
+      case AUX_MCU_MSG_TYPE_FIDO2:
+        // LOG_ERR("Not implemented");
+        break;
+      case AUX_MCU_MSG_TYPE_MAIN_MCU_CMD:
+      default:
+        main_mcu_other_msg.is_new = true;
+        memcpy((void *) &main_mcu_other_msg.msg,msg,
+                sizeof(main_mcu_other_msg.msg));
+        // LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
+        break;
+    }
     
 }
 /*! \fn     comms_main_init_rx(void)
@@ -814,16 +842,16 @@ ret_type_te comms_main_mcu_routine(BOOL wait_for_blectrl_fido2_rng, uint16_t exp
 {
     /* First: deal with fully received messages */
     // @fixme USB
-    // if (dma_main_mcu_usb_msg_received != FALSE)
-    // {
-    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-    //     dma_main_mcu_usb_msg_received = FALSE;
+    if (main_mcu_usb_msg.is_new == TRUE)
+    {
+        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+        main_mcu_usb_msg.is_new = FALSE;
         
-    //     if (comms_main_mcu_usb_msg_answered_using_first_bytes == FALSE)
-    //     {
-    //         comms_raw_hid_send_hid_message(USB_INTERFACE, (aux_mcu_message_t*)&dma_main_mcu_usb_rcv_message);
-    //     }
-    // }
+        if (comms_main_mcu_usb_msg_answered_using_first_bytes == FALSE)
+        {
+            comms_raw_hid_send_hid_message(USB_INTERFACE, (aux_mcu_message_t*)&main_mcu_usb_msg.msg);
+        }
+    }
     // @fixme BLE
     // if (dma_main_mcu_ble_msg_received != FALSE)
     // {
@@ -862,17 +890,17 @@ ret_type_te comms_main_mcu_routine(BOOL wait_for_blectrl_fido2_rng, uint16_t exp
     //         }
     //     }
     // }
-    // @fixme SERIAL
-    // if (dma_main_mcu_other_msg_received != FALSE)
-    // {
-    //     /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
-    //     dma_main_mcu_other_msg_received = FALSE;
+    if (main_mcu_other_msg.is_new == TRUE)
+    {
+        /* Set bool and do necessary action: no point in setting the bool after the function call as the dma receiver will overwrite the packet anyways */
+        /* @fixme should we avoid this ? setting false after use and assert is_new is false in rcvd callback ? */
+        main_mcu_other_msg.is_new = FALSE;
         
-    //     if (comms_main_mcu_other_msg_answered_using_first_bytes == FALSE)
-    //     {
-    //         comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&dma_main_mcu_other_message);
-    //     }
-    // }
+        if (comms_main_mcu_other_msg_answered_using_first_bytes == FALSE)
+        {
+            comms_main_mcu_deal_with_non_usb_non_ble_message((aux_mcu_message_t*)&main_mcu_other_msg.msg);
+        }
+    }
     
     /* Second: see if we could deal with a packet in advance */
     /* Ongoing RX transfer received bytes */
