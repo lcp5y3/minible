@@ -9,6 +9,8 @@ AUX mcu uart pad:
   - RTS: PAD[2] -> pin 33
   - CTS: PAD[3] -> pin 34
 
+PMUX config: `PMUXO_D_Val`
+
 **info**
 
 RTS -> output drive by receiver (1 <=> disable & 0 <=> enable)

@@ -994,8 +994,8 @@ void platform_io_init_aux_comms(void)
     /* initialise RTS & CTS */
     PORT->Group[AUX_MCU_RTS_GROUP].PINCFG[AUX_MCU_RTS_PINID].bit.PMUXEN = 1;
     PORT->Group[AUX_MCU_CTS_GROUP].PINCFG[AUX_MCU_CTS_PINID].bit.PMUXEN = 1;
-    PORT->Group[AUX_MCU_RTS_GROUP].PMUX[AUX_MCU_RTS_PINID/2].bit.AUX_MCU_RTS_PMUXREGID = 0x2;
-    PORT->Group[AUX_MCU_CTS_GROUP].PMUX[AUX_MCU_CTS_PINID/2].bit.AUX_MCU_CTS_PMUXREGID = 0x2;
+    PORT->Group[AUX_MCU_RTS_GROUP].PMUX[AUX_MCU_RTS_PINID/2].bit.AUX_MCU_RTS_PMUXREGID = PORT_PMUX_PMUXO_D_Val;
+    PORT->Group[AUX_MCU_CTS_GROUP].PMUX[AUX_MCU_CTS_PINID/2].bit.AUX_MCU_CTS_PMUXREGID = PORT_PMUX_PMUXO_D_Val;
 #endif
     PM->APBCMASK.bit.AUXMCU_APB_SERCOM_BIT = 1;                                                             // Enable SERCOM APB Clock Enable
     clocks_map_gclk_to_peripheral_clock(GCLK_ID_48M, AUXMCU_GCLK_SERCOM_ID);                                // Map 48MHz to SERCOM unit
