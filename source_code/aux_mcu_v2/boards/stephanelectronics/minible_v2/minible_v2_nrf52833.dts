@@ -91,10 +91,9 @@
 	label = "main_mcu";
 	status = "okay";
 	current-speed = <1000000>;
-	//hw-flow-control;
+	hw-flow-control;
 	pinctrl-0 = <&uart1_default>;
-	pinctrl-1 = <&uart1_sleep>;
-	pinctrl-names = "default", "sleep";
+	pinctrl-names = "default";
 };
 
 &ieee802154 {
