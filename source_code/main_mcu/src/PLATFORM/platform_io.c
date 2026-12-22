@@ -1022,7 +1022,11 @@ void platform_io_init_aux_comms(void)
      * S = 8 bits (sample per bits)
      * BAUD = 65536 x (1-8x(f_baud/f_ref))
      */
+#ifdef V2_PLAT_V1_SETUP
     AUXMCU_SERCOM->USART.BAUD.reg = 54613; // f_baud = 1 Mbps
+#else
+    AUXMCU_SERCOM->USART.BAUD.reg = 0; // f_baud = 6 Mbps
+#endif
     /* Enable sercom */
     temp_ctrla_reg.reg |= SERCOM_USART_CTRLA_ENABLE;
     while ((AUXMCU_SERCOM->USART.SYNCBUSY.reg & SERCOM_USART_SYNCBUSY_ENABLE) != 0);
