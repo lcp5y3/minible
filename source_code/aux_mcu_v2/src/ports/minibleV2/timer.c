@@ -108,7 +108,7 @@ uint32_t timer_get_timer_val(timer_id_te uid){
 }
 
 uint32_t timer_get_systick(void){
-  return sys_clock_tick_get_32();
+  return k_uptime_get_32();
 }
 
 void timer_delay_ms(uint32_t ms){
