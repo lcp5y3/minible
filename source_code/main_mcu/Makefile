@@ -75,7 +75,8 @@ INC_DIRS := \
 -I"src/BearSSL/src" \
 -I"src/BearSSL/inc" \
 -I"src/CRYPTO" \
--I"src/I2C"
+-I"src/I2C"\
+-I"src/RTT-8.58.0/RTT"
 
 LIB_DIRS := \
 -L"src/ASF/thirdparty/CMSIS/Lib/GCC" \
@@ -204,6 +205,9 @@ C_FLAGS := -mthumb
 ifeq ($(DEBUG), 1)
     C_FLAGS += -DDEBUG -D$(PLATFORM) -g3 -O1
     OUTPUT_DIR := Debug
+	C_SRCS +=  \
+		src/RTT-8.58.0/RTT/SEGGER_RTT.c \
+		src/RTT-8.58.0/RTT/SEGGER_RTT_printf.c
 else
     C_FLAGS += -DDEBUG_LOG_DISABLED -DNDEBUG -D$(PLATFORM) -Os
     OUTPUT_DIR := Release

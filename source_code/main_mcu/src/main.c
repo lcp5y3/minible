@@ -38,6 +38,8 @@
 #include "rng.h"
 #include "dma.h"
 
+#include "log.h"
+
 /* Our oled & dataflash & dbflash descriptors */
 accelerometer_descriptor_t plat_acc_descriptor = {.sercom_pt = ACC_SERCOM, .cs_pin_group = ACC_nCS_GROUP, .cs_pin_mask = ACC_nCS_MASK, .int_pin_group = ACC_INT_GROUP, .int_pin_mask = ACC_INT_MASK, .evgen_sel = ACC_EV_GEN_SEL, .evgen_channel = ACC_EV_GEN_CHANNEL, .dma_channel = 3};
 oled_descriptor_t plat_oled_descriptor = {.sercom_pt = OLED_SERCOM, .dma_trigger_id = OLED_DMA_SERCOM_TX_TRIG, .cs_pin_group = OLED_nCS_GROUP, .cs_pin_mask = OLED_nCS_MASK, .cd_pin_group = OLED_CD_GROUP, .cd_pin_mask = OLED_CD_MASK};
@@ -779,6 +781,8 @@ int minible_main(void)
 int main(void)
 #endif
 {
+    LOG_INIT();
+    LOG("Welcome to main mcu");
     /* Initialize stack usage tracking */
     main_init_stack_tracking();
 
