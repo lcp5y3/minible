@@ -17,7 +17,7 @@
 #include "drivers/serial.h"
 
 /* macros ******************************************************************* */
-LOG_MODULE_REGISTER(uart, LOG_LEVEL_WRN);
+LOG_MODULE_REGISTER(uart, LOG_LEVEL_DBG);
 /* constants **************************************************************** */
 #define WBUFF_SIZE sizeof(aux_mcu_message_t)
 /* types - struct - enum **************************************************** */
@@ -42,30 +42,21 @@ static serial_rx_cb_t rx_cb = NULL;
 /* entry points ************************************************************* */
 
 void serial_init(serial_rx_cb_t cb){
-  assert(cb != NULL);
-  const struct uart_config cfg = {
-    .baudrate = 1000000,
-    .data_bits = UART_CFG_DATA_BITS_8,
-    .parity = UART_CFG_PARITY_NONE,
-    .stop_bits= UART_CFG_STOP_BITS_1,
-    .flow_ctrl = UART_CFG_FLOW_CTRL_NONE,
-  };
-  int res = uart_configure(main_uart_device, &cfg);
-  // LOG_ERR("uart conf: %d", res);
-  __ASSERT(res == 0, "failed to configure uart");
+  int res = -1;
+  rx_cb = cb;
   res = uart_callback_set(main_uart_device, main_uart_callback, NULL);
   __ASSERT(res == 0, "failed to set uart1 cb");
-  res = uart_rx_enable(main_uart_device, wbuff[0], WBUFF_SIZE, SYS_FOREVER_US);
+  wbuff_flipflop = 1;
+  res = uart_rx_enable(main_uart_device, wbuff[0], WBUFF_SIZE, SYS_FOREVER_MS);
   __ASSERT(res == 0, "failed to init uart1 rx");
-  LOG_DBG("Main MCU Uart Init!");
-  rx_cb = cb;
   tx_available = TX_STATE_AVAILABLE;
 }
 
 void serial_enable(void){
-  int res = uart_rx_enable(main_uart_device, wbuff[wbuff_flipflop], WBUFF_SIZE, SYS_FOREVER_US);
+  int res = uart_rx_enable(main_uart_device, wbuff[wbuff_flipflop], WBUFF_SIZE, SYS_FOREVER_MS);
   __ASSERT(res == 0, "failed to enable uart1");
 }
+
 void serial_disable(void){
   int res = uart_rx_disable(main_uart_device);
   __ASSERT(res == 0, "failed to disable uart1");
@@ -97,7 +88,6 @@ static void main_uart_callback(const struct device *dev, struct uart_event *evt,
                                void *user_data) {
 
   __ASSERT(dev == main_uart_device, "UART cb device err");
-  (void)user_data;
 
   switch (evt->type) {
   case UART_TX_DONE:
@@ -105,25 +95,24 @@ static void main_uart_callback(const struct device *dev, struct uart_event *evt,
     LOG_DBG("tx done!");
     break;
   case UART_RX_BUF_REQUEST:
+    // no overiding protection here
     uart_rx_buf_rsp(main_uart_device, wbuff[wbuff_flipflop], WBUFF_SIZE);
     wbuff_flipflop = !wbuff_flipflop;
-    LOG_DBG("rx buf req!");
+    LOG_DBG("UART_RX_BUF_REQUEST");
     break;
   case UART_RX_RDY:
-  {
-    LOG_DBG("rcv msg from main!");
-    aux_mcu_message_t const * const msg = (aux_mcu_message_t *) &wbuff[wbuff_flipflop];
-    rx_cb(msg);
-  }
+    LOG_DBG("UART_RX_RDY");
+    rx_cb((aux_mcu_message_t const*const) evt->data.rx.buf);
     break;
   case UART_RX_BUF_RELEASED: //0x4
     wbuff_flipflop = 0;
+    LOG_DBG("UART_RX_BUF_RELEASED");
     break;
   case UART_RX_DISABLED: //0x5
-    LOG_ERR("Uart RX disable: %d", uart_err_check(dev));
+    LOG_DBG("UART_RX_DISABLED: %d", uart_err_check(dev));
     break;
   case UART_RX_STOPPED: //0x6
-    LOG_ERR("UART RX stopped: %d", uart_err_check(dev));
+    LOG_DBG("UART_RX_STOPPED: %d", uart_err_check(dev));
     break;
   case UART_TX_ABORTED: // 0x1
   default:
