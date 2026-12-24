@@ -175,17 +175,8 @@ void comms_main_mcu_send_message(aux_mcu_message_t const * const message, uint16
     /* Wait for possible previous message to be sent */
     serial_wait_tx_ready();
     
-    // @fixme
-    // /* DMA receive and beginning of interrupt was measured at 3.5us on main MCU side + adding reading delay & incertainty */
-    // DELAYUS(15);
-    
     /* Wake-up main MCU if it is currently sleeping */
     // logic_sleep_wakeup_main_mcu_if_needed();
-    
-    /* Wait for no comms release */
-    // @fixme IO and serial RTS/CTS
-    // assert(0);
-    // while (platform_io_is_no_comms_asserted() == RETURN_OK);
     
     /* The function below does wait for a previous transfer to finish and does check for no comms */
     serial_send(message);
