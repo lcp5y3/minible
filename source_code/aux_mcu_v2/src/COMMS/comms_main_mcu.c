@@ -31,6 +31,7 @@
 #include "drivers/hw.h"
 #include "drivers/serial.h"
 #include "drivers/timer.h"
+#include "log.h"
 
 
 struct MainMcuMailBox {
@@ -44,6 +45,7 @@ static volatile struct MainMcuMailBox main_mcu_other_msg = {false, {0}};
 volatile aux_mcu_message_t main_mcu_send_message;
 /* Temporary message, used when dealing with message shorter than max size */
 volatile aux_mcu_message_t comms_main_mcu_temp_message;
+
 /* Message dedicated to sending answers to non USB & non BLE messages to main MCU */
 volatile aux_mcu_message_t comms_main_mcu_message_for_main_replies;
 /* Flag set if we have treated a message by only looking at its first bytes */
@@ -62,18 +64,18 @@ void main_mcu_rx_cb(aux_mcu_message_t const * const msg){
         main_mcu_usb_msg.is_new = true;
         memcpy((void *) &main_mcu_usb_msg.msg, msg,
                 sizeof(main_mcu_usb_msg.msg));
-        // LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
+        LOG("MAIN MCU cmd: %i", main_mcu_usb_msg.msg.main_mcu_command_message.command);
         break;
       case AUX_MCU_MSG_TYPE_BLE:
       case AUX_MCU_MSG_TYPE_FIDO2:
-        // LOG_ERR("Not implemented");
+        LOG("Not implemented");
         break;
       case AUX_MCU_MSG_TYPE_MAIN_MCU_CMD:
       default:
         main_mcu_other_msg.is_new = true;
         memcpy((void *) &main_mcu_other_msg.msg,msg,
                 sizeof(main_mcu_other_msg.msg));
-        // LOG_WRN("MAIN MCU cmd: %i", msg->main_mcu_command_message.command);
+        LOG("MAIN MCU cmd: %i", main_mcu_other_msg.msg.main_mcu_command_message.command);
         break;
     }
     
@@ -178,11 +180,11 @@ void comms_main_mcu_send_message(aux_mcu_message_t const * const message, uint16
     // DELAYUS(15);
     
     /* Wake-up main MCU if it is currently sleeping */
-    logic_sleep_wakeup_main_mcu_if_needed();
+    // logic_sleep_wakeup_main_mcu_if_needed();
     
     /* Wait for no comms release */
     // @fixme IO and serial RTS/CTS
-    assert(0);
+    // assert(0);
     // while (platform_io_is_no_comms_asserted() == RETURN_OK);
     
     /* The function below does wait for a previous transfer to finish and does check for no comms */
