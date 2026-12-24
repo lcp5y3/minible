@@ -28,8 +28,8 @@ My proposition is:
  - set environnement variables:
   + `ZEPHYR_BASE=path/to/zephyr/dir`
   + `ZEPHYR_TOOLCHAIN_VARIANT=path/to/sdk`
- - run `cmake -B build -GNinja -DWITH_FREESTANDING=true` and `cmake --build build` freestanding is used by tinycbor
- - to flash run ???
+ - run `cmake -B build -GNinja` and `cmake --build build`
+ - to flash you can use [probe-rs](https://probe.rs): `probe-rs run build/zephyr/zephyr.elf --chip nrf52833_xxAA`
 
 ## Todo
 

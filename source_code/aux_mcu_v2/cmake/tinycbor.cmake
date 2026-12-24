@@ -18,4 +18,5 @@ set(CBOR_SRC
   ${tinycbor_lib_SOURCE_DIR}/src/cborpretty.c
 )
 add_library(tinycbor STATIC ${CBOR_SRC})
+target_compile_definitions(tinycbor PUBLIC "WITH_FREESTANDING=true")
 target_include_directories(tinycbor PUBLIC ${tinycbor_lib_SOURCE_DIR}/src)
