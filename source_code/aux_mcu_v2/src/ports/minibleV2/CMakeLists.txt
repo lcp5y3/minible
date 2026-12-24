@@ -8,3 +8,5 @@ target_sources(app PRIVATE
   timer.c
   serial.c
 )
+
+target_include_directories(app PRIVATE .)
